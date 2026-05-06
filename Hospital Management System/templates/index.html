@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedPro HMS | System Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #f8fafc;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Dashboard visibility fix */
+        #mainDashboard { display: none; height: 100vh; width: 100%; flex-direction: row; }
+        .active-dashboard { display: flex !important; animation: slideIn 0.5s ease-out forwards; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sidebar-blue { background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%); }
+        
+        .nav-link { color: #94a3b8; transition: all 0.3s; border-radius: 16px; margin-bottom: 5px; }
+        .nav-link.active { background: #2563eb; color: white; shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4); }
+        
+        .stat-card { background: white; border-radius: 32px; border: 1px solid #e2e8f0; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-100">
+        <div class="bg-white p-12 rounded-[50px] w-full max-w-md shadow-[0_35px_60px_-15px_rgba(0,0,0,0.1)] border border-white text-center">
+            <div class="w-20 h-20 bg-blue-600 rounded-[28px] flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
+                <i class="fas fa-hospital-symbol text-white text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-slate-900 mb-2 tracking-tight">Hospital Management System</h1>
+            <p class="text-slate-400 text-xs font-black uppercase tracking-[0.3em] mb-10">Admin Portal</p>
+
+            <form id="loginForm" class="space-y-4 text-left">
+                <div class="relative">
+                    <i class="fas fa-user absolute left-5 top-5 text-slate-300"></i>
+                    <input type="email" value="admin@hms.com" required class="w-full pl-14 p-5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-600 font-bold text-slate-700 transition-all">
+                </div>
+                <div class="relative">
+                    <i class="fas fa-lock absolute left-5 top-5 text-slate-300"></i>
+                    <input type="password" value="password" required class="w-full pl-14 p-5 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-600 font-bold text-slate-700 transition-all">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-black py-5 rounded-2xl text-xl shadow-2xl shadow-blue-300 hover:bg-blue-700 active:scale-95 transition-all mt-4">
+                    Login Now
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainDashboard">
+        <aside class="w-80 sidebar-blue p-8 flex flex-col text-white shadow-2xl">
+            <div class="flex items-center gap-4 mb-14 px-2">
+                <div class="bg-blue-500/20 p-2 rounded-xl">
+                    <i class="fas fa-clinic-medical text-2xl text-blue-400"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tighter">MEDPRO HMS</span>
+            </div>
+
+            <nav class="flex-1">
+                <button onclick="nav('dash')" id="n-dash" class="nav-link active w-full flex items-center p-4 font-bold">
+                    <i class="fas fa-chart-pie mr-4 text-lg"></i> Dashboard
+                </button>
+                <button onclick="nav('docs')" id="n-docs" class="nav-link w-full flex items-center p-4 font-bold">
+                    <i class="fas fa-user-doctor mr-4 text-lg"></i> Specialists
+                </button>
+                <button onclick="nav('reg')" id="n-reg" class="nav-link w-full flex items-center p-4 font-bold">
+                    <i class="fas fa-hospital-user mr-4 text-lg"></i> Registration
+                </button>
+                <button onclick="nav('rec')" id="n-rec" class="nav-link w-full flex items-center p-4 font-bold">
+                    <i class="fas fa-file-medical mr-4 text-lg"></i> Records
+                </button>
+            </nav>
+
+            <div class="bg-black/20 p-6 rounded-3xl border border-white/5 mt-auto">
+                <p class="text-[10px] text-blue-300 uppercase font-black tracking-widest mb-2">Hospital Revenue</p>
+                <h4 id="sideRev" class="text-2xl font-black">Rs. 0</h4>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-12 overflow-y-auto">
+            <header class="flex justify-between items-start mb-12">
+                <div>
+                    <h2 id="viewTitle" class="text-5xl font-black text-slate-900 tracking-tight">Dashboard</h2>
+                    <p class="text-blue-600 font-bold text-xs uppercase tracking-widest mt-2">Medical Control Panel</p>
+                </div>
+                <div class="flex items-center gap-5 bg-white p-3 pr-8 rounded-3xl border border-slate-100 shadow-sm">
+                    <div class="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-user-shield text-slate-400"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-sm font-black text-slate-800">Admin Portal</p>
+                        <p id="liveClock" class="text-xs font-bold text-slate-400"></p>
+                    </div>
+                </div>
+            </header>
+
+            <div id="dashSec" class="space-y-10">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="stat-card p-10 border-b-4 border-blue-600">
+                        <p class="text-slate-400 font-bold text-xs uppercase tracking-widest">Admitted Patients</p>
+                        <h3 id="pCount" class="text-6xl font-black mt-4 text-slate-900 tracking-tighter">0</h3>
+                    </div>
+                    <div class="stat-card p-10 border-b-4 border-emerald-500">
+                        <p class="text-slate-400 font-bold text-xs uppercase tracking-widest">Total Billings</p>
+                        <h3 id="revCount" class="text-4xl font-black mt-4 text-slate-900">Rs. 0</h3>
+                    </div>
+                    <div class="stat-card p-10 border-b-4 border-indigo-500">
+                        <p class="text-slate-400 font-bold text-xs uppercase tracking-widest">Duty Doctors</p>
+                        <h3 class="text-6xl font-black mt-4 text-slate-900 tracking-tighter">14</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div id="docsSec" class="hidden grid grid-cols-1 md:grid-cols-4 gap-6"></div>
+
+            <div id="regSec" class="hidden max-w-3xl mx-auto bg-white p-12 rounded-[50px] shadow-sm border border-slate-100">
+                <h3 class="text-2xl font-black mb-8 text-slate-800">Patient Intake Registration</h3>
+                <form id="pForm" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <input type="text" id="pName" placeholder="Full Name" required class="w-full p-5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600 font-bold transition-all">
+                        <input type="number" id="pAge" placeholder="Age" required class="w-full p-5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600 font-bold transition-all">
+                    </div>
+                    <select id="pCond" onchange="calculateFee()" required class="w-full p-5 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600 font-bold transition-all cursor-pointer">
+                        </select>
+                    <div id="pBox" class="hidden p-8 bg-blue-50 rounded-[30px] border border-blue-100 flex justify-between items-center">
+                        <div>
+                            <p class="text-[10px] font-black text-blue-600 uppercase mb-1">Consultant Doctor</p>
+                            <h4 id="pDoc" class="text-xl font-black text-slate-800"></h4>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-black text-blue-600 uppercase mb-1">Fee Amount</p>
+                            <h4 id="pFee" class="text-xl font-black text-slate-800"></h4>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 text-white font-black py-6 rounded-3xl text-xl shadow-xl hover:bg-blue-600 transition-all mt-4">Complete Registration</button>
+                </form>
+            </div>
+
+            <div id="recSec" class="hidden bg-white rounded-[40px] shadow-sm border border-slate-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b border-slate-100">
+                        <tr>
+                            <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Patient Details</th>
+                            <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Medical Case</th>
+                            <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Specialist</th>
+                            <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Fee Status</th>
+                            <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pBody" class="divide-y divide-slate-50"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const specialists = [
+            { name: "Dr. Ahmed Mansoor", dept: "Cardiology", cond: "Heart Problem", fee: 5000 },
+            { name: "Dr. Michael Ross", dept: "Neurology", cond: "Brain Stroke", fee: 8000 },
+            { name: "Dr. Kashif Ali", dept: "General", cond: "Fever/Flu", fee: 1000 },
+            { name: "Dr. Tony Stark", dept: "Dental", cond: "Tooth Decay", fee: 3000 },
+            { name: "Dr. Lois Lane", dept: "Gynae", cond: "Maternity", fee: 6500 },
+            { name: "Dr. Bruce Wayne", dept: "Psychiatry", cond: "Depression", fee: 4000 }
+        ];
+
+        let patients = [];
+        let totalRevenue = 0;
+
+        // LOGIN SYSTEM
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Phase 1: Hide Login
+            document.getElementById('loginPage').style.display = 'none';
+            
+            // Phase 2: Show Dashboard with Animation
+            const dash = document.getElementById('mainDashboard');
+            dash.classList.add('active-dashboard');
+            
+            initSystem();
+        });
+
+        function initSystem() {
+            const sel = document.getElementById('pCond');
+            sel.innerHTML = '<option value="">Select Primary Condition...</option>';
+            specialists.forEach(s => {
+                let opt = document.createElement('option');
+                opt.value = s.cond;
+                opt.textContent = `${s.cond} (${s.dept})`;
+                sel.appendChild(opt);
+            });
+            
+            setInterval(() => {
+                document.getElementById('liveClock').innerText = new Date().toLocaleString();
+            }, 1000);
+
+            renderDoctors();
+        }
+
+        // NAVIGATION LOGIC
+        function nav(id) {
+            const sections = ['dash', 'docs', 'reg', 'rec'];
+            sections.forEach(s => {
+                document.getElementById(s + 'Sec').classList.add('hidden');
+                document.getElementById('n-' + s).classList.remove('active');
+            });
+            
+            document.getElementById(id + 'Sec').classList.remove('hidden');
+            document.getElementById('n-' + id).classList.add('active');
+            
+            // Tab Title Update (Dashboard Fixed Here)
+            document.getElementById('viewTitle').innerText = id === 'dash' ? 'Dashboard' : id.charAt(0).toUpperCase() + id.slice(1);
+            
+            if(id === 'rec') renderRecords();
+        }
+
+        function renderDoctors() {
+            const container = document.getElementById('docsSec');
+            container.innerHTML = specialists.map(d => `
+                <div class="bg-white p-8 rounded-[35px] border border-slate-100 text-center hover:border-blue-500 transition-all">
+                    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-md text-2xl"></i>
+                    </div>
+                    <h5 class="font-black text-slate-900">${d.name}</h5>
+                    <p class="text-blue-600 text-[10px] font-black uppercase tracking-widest mt-1">${d.dept}</p>
+                    <p class="text-xs font-bold mt-6 text-slate-400">Consult Fee: Rs. ${d.fee}</p>
+                </div>
+            `).join('');
+        }
+
+        function calculateFee() {
+            const cond = document.getElementById('pCond').value;
+            const match = specialists.find(s => s.cond === cond);
+            const box = document.getElementById('pBox');
+            if(match) {
+                box.classList.remove('hidden');
+                document.getElementById('pDoc').innerText = match.name;
+                document.getElementById('pFee').innerText = "Rs. " + match.fee;
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('pForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const cond = document.getElementById('pCond').value;
+            const match = specialists.find(s => s.cond === cond);
+            
+            const p = {
+                id: Math.floor(Math.random() * 9000) + 1000,
+                name: document.getElementById('pName').value,
+                age: document.getElementById('pAge').value,
+                cond: cond,
+                doc: match.name,
+                fee: match.fee
+            };
+
+            patients.push(p);
+            totalRevenue += p.fee;
+            updateCounters();
+            alert("✅ Patient Admission Successful!");
+            e.target.reset();
+            document.getElementById('pBox').classList.add('hidden');
+            nav('rec');
+        });
+
+        function renderRecords() {
+            const body = document.getElementById('pBody');
+            body.innerHTML = patients.map(p => `
+                <tr class="hover:bg-slate-50 transition-all">
+                    <td class="p-8">
+                        <p class="font-black text-slate-800 text-lg">${p.name}</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">ID: HMS-${p.id} | Age: ${p.age}</p>
+                    </td>
+                    <td class="p-8 text-sm font-bold text-slate-600">${p.cond}</td>
+                    <td class="p-8 font-black text-blue-600 text-sm">${p.doc}</td>
+                    <td class="p-8 font-black text-slate-900">Rs. ${p.fee}</td>
+                    <td class="p-8">
+                        <button onclick="discharge(${p.id})" class="bg-red-50 text-red-500 px-4 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all">Discharge</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function discharge(id) {
+            if(confirm("Confirm Discharge?")) {
+                patients = patients.filter(p => p.id != id);
+                updateCounters();
+                renderRecords();
+            }
+        }
+
+        function updateCounters() {
+            document.getElementById('pCount').innerText = patients.length;
+            document.getElementById('revCount').innerText = "Rs. " + totalRevenue.toLocaleString();
+            document.getElementById('sideRev').innerText = "Rs. " + totalRevenue.toLocaleString();
+        }
+    </script>
+</body>
+</html>

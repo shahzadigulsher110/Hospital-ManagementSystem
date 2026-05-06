@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctors</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:Arial;background:#f0f2f5;}
+        .navbar{background:#2c3e50;color:white;padding:15px30px;display:flex;justify-content:space-between;}
+        .navbar a{color:white;text-decoration:none;margin-left:20px;}
+        .container{max-width:1000px;margin:30px auto;background:white;border-radius:10px;padding:30px;}
+        .doctor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+        .doctor-card{background:#f8f9fa;padding:20px;border-radius:10px;border-left:4px solid #3498db;}
+        .doctor-card h3{color:#2c3e50;}
+        .spec{color:#3498db;font-weight:bold;}
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div><strong>🏥 CareFlow HMS</strong></div>
+        <div><a href="/dashboard">Dashboard</a><a href="/admit">Admit</a><a href="/logout">Logout</a></div>
+    </div>
+    
+    <div class="container">
+        <h2>👨‍⚕️ Our Doctors ({{ doctors|length }})</h2><br>
+        <div class="doctor-grid">
+            {% for d in doctors %}
+            <div class="doctor-card">
+                <h3>👨‍⚕️ {{ d.name }}</h3>
+                <div class="spec">{{ d.specialization }}</div>
+                <p>📞 {{ d.phone or 'N/A' }}</p>
+                <p>💰 Fee: ${{ d.fee }}</p>
+                <p>✅ Available</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

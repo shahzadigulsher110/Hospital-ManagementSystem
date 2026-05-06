@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <i class="fas fa-users"></i>
+        <h3>Total Patients</h3>
+        <div class="stat-number">{{ total_patients }}</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-user-md"></i>
+        <h3>Total Doctors</h3>
+        <div class="stat-number">{{ total_doctors }}</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-procedures"></i>
+        <h3>Admitted</h3>
+        <div class="stat-number">{{ admitted }}</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-check-circle"></i>
+        <h3>Discharged</h3>
+        <div class="stat-number">{{ discharged }}</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-dollar-sign"></i>
+        <h3>Revenue</h3>
+        <div class="stat-number">${{ "{:,.0f}".format(revenue) }}</div>
+    </div>
+</div>
+
+<!-- Welcome Card -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-waveform"></i> Welcome, {{ session.full_name or session.username }}! 👋</h3>
+        <p>Here's what's happening at your hospital today.</p>
+    </div>
+</div>
+
+<!-- Recent Patients -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-clock"></i> Recently Admitted Patients</h3>
+    </div>
+    <div class="card-body">
+        {% if recent_patients %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Patient Name</th><th>Age</th><th>Disease</th><th>Doctor</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in recent_patients %}
+                        <tr>
+                            <td>{{ patient.id }}</td><td><strong>{{ patient.name }}</strong></td>
+                            <td>{{ patient.age }}</td><td>{{ patient.disease[:30] }}</td>
+                            <td>{{ patient.doctor.name if patient.doctor else 'N/A' }}</td>
+                            <td><span class="badge {% if patient.status == 'admitted' %}badge-success{% else %}badge-danger{% endif %}">{{ patient.status }}</span></td>
+                            <td><a href="/patient/{{ patient.id }}" class="btn btn-info btn-sm"><i class="fas fa-eye"></i> View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem;">
+                <i class="fas fa-info-circle" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem; display: block;"></i>
+                <h3>No Patients Yet</h3>
+                <p>Start by admitting your first patient.</p>
+                <a href="/admit_patient" class="btn btn-primary"><i class="fas fa-user-plus"></i> Admit New Patient</a>
+            </div>
+        {% endif %}
+        
+        {% if recent_patients %}
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="/admit_patient" class="btn btn-primary"><i class="fas fa-user-plus"></i> Admit New Patient</a>
+            <a href="/patients" class="btn btn-info"><i class="fas fa-list"></i> View All Patients</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 1rem;">
+    <div class="stat-card" onclick="window.location.href='/admit_patient'" style="cursor: pointer;">
+        <i class="fas fa-user-plus"></i>
+        <h3>Quick Admit</h3>
+        <p style="font-size: 0.8rem; color: var(--gray);">Admit a new patient</p>
+    </div>
+    <div class="stat-card" onclick="window.location.href='/patients'" style="cursor: pointer;">
+        <i class="fas fa-users"></i>
+        <h3>View Patients</h3>
+        <p style="font-size: 0.8rem; color: var(--gray);">Manage patient records</p>
+    </div>
+    <div class="stat-card" onclick="window.location.href='/doctors'" style="cursor: pointer;">
+        <i class="fas fa-user-md"></i>
+        <h3>Our Doctors</h3>
+        <p style="font-size: 0.8rem; color: var(--gray);">View medical team</p>
+    </div>
+</div>
+{% endblock %}

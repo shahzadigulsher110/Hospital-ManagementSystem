@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Admit Patient - CareFlow HMS{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-hospital-user"></i>
+            <h3>CareFlow HMS</h3>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+            <a href="/doctors" class="nav-item"><i class="fas fa-user-md"></i><span>Doctors</span></a>
+            <a href="/admit-patient" class="nav-item active"><i class="fas fa-user-plus"></i><span>Admit Patient</span></a>
+            <a href="/patients-list" class="nav-item"><i class="fas fa-users"></i><span>Patients List</span></a>
+            <a href="/payments" class="nav-item"><i class="fas fa-credit-card"></i><span>Payments</span></a>
+            <a href="/search" class="nav-item"><i class="fas fa-search"></i><span>Search Patient</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <div><div id="userName"></div><small id="userRole"></small></div>
+            </div>
+            <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <h1><i class="fas fa-user-plus"></i> Admit New Patient</h1>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-card">
+                <h3><i class="fas fa-info-circle"></i> Patient Registration Form</h3>
+                <form id="admitForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age *</label>
+                            <input type="number" id="age" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="gender" class="form-control">
+                                <option>Male</option><option>Female</option><option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="phone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Group</label>
+                            <select id="bloodGroup" class="form-control">
+                                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Disease / Condition</label>
+                            <input type="text" id="disease" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Assign Doctor</label>
+                            <select id="doctorId" class="form-control">
+                                <option value="">Select Doctor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Room Number</label>
+                            <input type="text" id="roomNumber" class="form-control" placeholder="e.g., 101">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Full Address</label>
+                        <textarea id="address" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Additional Notes / Allergies</label>
+                        <textarea id="notes" class="form-control" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Admit Patient
+                        </button>
+                        <button type="reset" class="btn-secondary">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+if (!user.id) window.location.href = '/login';
+document.getElementById('userName').innerText = user.full_name;
+document.getElementById('userRole').innerText = user.role;
+
+function logout() {
+    fetch('/api/logout', { method: 'POST' })
+        .then(() => {
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        });
+}
+
+async function loadDoctors() {
+    const response = await fetch('/api/doctors');
+    const doctors = await response.json();
+    const select = document.getElementById('doctorId');
+    select.innerHTML = '<option value="">Select Doctor</option>' + 
+        doctors.map(d => `<option value="${d.id}">${d.name} - ${d.specialization} ($${d.consultation_fee})</option>`).join('');
+}
+
+document.getElementById('admitForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const patientData = {
+        name: document.getElementById('name').value,
+        age: document.getElementById('age').value,
+        gender: document.getElementById('gender').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        blood_group: document.getElementById('bloodGroup').value,
+        disease: document.getElementById('disease').value,
+        doctor_id: document.getElementById('doctorId').value,
+        room_number: document.getElementById('roomNumber').value,
+        address: document.getElementById('address').value,
+        notes: document.getElementById('notes').value
+    };
+    
+    const response = await fetch('/api/patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patientData)
+    });
+    
+    const result = await response.json();
+    if (result.id) {
+        alert('Patient admitted successfully!');
+        document.getElementById('admitForm').reset();
+    } else {
+        alert('Error admitting patient');
+    }
+});
+
+loadDoctors();
+</script>
+{% endblock %}

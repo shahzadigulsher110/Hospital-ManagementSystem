@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Details - CareFlow HMS{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-hospital-user"></i>
+            <h3>CareFlow HMS</h3>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+            <a href="/doctors" class="nav-item"><i class="fas fa-user-md"></i><span>Doctors</span></a>
+            <a href="/admit-patient" class="nav-item"><i class="fas fa-user-plus"></i><span>Admit Patient</span></a>
+            <a href="/patients-list" class="nav-item"><i class="fas fa-users"></i><span>Patients List</span></a>
+            <a href="/payments" class="nav-item"><i class="fas fa-credit-card"></i><span>Payments</span></a>
+            <a href="/search" class="nav-item"><i class="fas fa-search"></i><span>Search Patient</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <div><div id="userName"></div><small id="userRole"></small></div>
+            </div>
+            <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <h1><i class="fas fa-user-circle"></i> Patient Details</h1>
+            <button onclick="window.location.href='/patients-list'" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </button>
+        </div>
+        
+        <div id="patientDetails" class="patient-details-container">
+            <div class="loading">Loading patient details...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+if (!user.id) window.location.href = '/login';
+document.getElementById('userName').innerText = user.full_name;
+document.getElementById('userRole').innerText = user.role;
+
+function logout() {
+    fetch('/api/logout', { method: 'POST' })
+        .then(() => {
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        });
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+const patientId = urlParams.get('id');
+
+async function loadPatientDetails() {
+    const response = await fetch(`/api/patient/${patientId}`);
+    const patient = await response.json();
+    
+    if (!patient || !patient.id) {
+        document.getElementById('patientDetails').innerHTML = '<div class="error">Patient not found</div>';
+        return;
+    }
+    
+    document.getElementById('patientDetails').innerHTML = `
+        <div class="details-grid">
+            <div class="details-card">
+                <h3><i class="fas fa-user"></i> Personal Information</h3>
+                <div class="details-row"><span class="details-label">Patient ID:</span><span class="details-value">${patient.id}</span></div>
+                <div class="details-row"><span class="details-label">Full Name:</span><span class="details-value"><strong>${patient.name}</strong></span></div>
+                <div class="details-row"><span class="details-label">Age:</span><span class="details-value">${patient.age} years</span></div>
+                <div class="details-row"><span class="details-label">Gender:</span><span class="details-value">${patient.gender || 'Not specified'}</span></div>
+                <div class="details-row"><span class="details-label">Blood Group:</span><span class="details-value">${patient.blood_group || 'Not specified'}</span></div>
+            </div>
+            
+            <div class="details-card">
+                <h3><i class="fas fa-phone"></i> Contact Information</h3>
+                <div class="details-row"><span class="details-label">Phone:</span><span class="details-value">${patient.phone || 'Not provided'}</span></div>
+                <div class="details-row"><span class="details-label">Email:</span><span class="details-value">${patient.email || 'Not provided'}</span></div>
+                <div class="details-row"><span class="details-label">Address:</span><span class="details-value">${patient.address || 'Not provided'}</span></div>
+            </div>
+            
+            <div class="details-card">
+                <h3><i class="fas fa-stethoscope"></i> Medical Information</h3>
+                <div class="details-row"><span class="details-label">Disease:</span><span class="details-value">${patient.disease || 'Not diagnosed'}</span></div>
+                <div class="details-row"><span class="details-label">Assigned Doctor:</span><span class="details-value">${patient.doctor_name || 'Not assigned'}</span></div>
+                <div class="details-row"><span class="details-label">Room Number:</span><span class="details-value">${patient.room_number || 'Not assigned'}</span></div>
+                <div class="details-row"><span class="details-label">Status:</span><span class="details-value">${patient.admitted ? '<span class="status-badge status-admitted">Admitted</span>' : '<span class="status-badge status-discharged">Discharged</span>'}</span></div>
+                <div class="details-row"><span class="details-label">Admission Date:</span><span class="details-value">${patient.admission_date ? new Date(patient.admission_date).toLocaleDateString() : 'Not admitted'}</span></div>
+                <div class="details-row"><span class="details-label">Notes:</span><span class="details-value">${patient.notes || 'No notes'}</span></div>
+            </div>
+        </div>
+        ${patient.admitted ? `<div class="action-buttons" style="margin-top: 20px;">
+            <button onclick="dischargePatient(${patient.id})" class="btn-warning">
+                <i class="fas fa-sign-out-alt"></i> Discharge Patient
+            </button>
+            <button onclick="makePayment(${patient.id}, '${patient.name}')" class="btn-success">
+                <i class="fas fa-credit-card"></i> Make Payment
+            </button>
+        </div>` : ''}
+    `;
+}
+
+async function dischargePatient(id) {
+    if (confirm('Are you sure you want to discharge this patient?')) {
+        await fetch(`/api/patient/${id}/discharge`, { method: 'POST' });
+        alert('Patient discharged successfully!');
+        loadPatientDetails();
+    }
+}
+
+function makePayment(patientId, patientName) {
+    const amount = prompt('Enter payment amount:');
+    if (!amount) return;
+    const paymentType = prompt('Payment type (Consultation/Medicine/Room/Other):');
+    if (!paymentType) return;
+    const method = prompt('Payment method (Cash/Card/Online):');
+    if (!method) return;
+    
+    fetch('/api/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            patient_id: patientId,
+            patient_name: patientName,
+            doctor_name: 'Hospital',
+            amount: parseFloat(amount),
+            payment_type: paymentType,
+            payment_method: method
+        })
+    }).then(() => alert('Payment successful!'));
+}
+
+loadPatientDetails();
+</script>
+{% endblock %}

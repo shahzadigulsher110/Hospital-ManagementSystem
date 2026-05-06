@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admit Patient</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:Arial;background:#f0f2f5;}
+        .navbar{background:#2c3e50;color:white;padding:15px30px;display:flex;justify-content:space-between;}
+        .navbar a{color:white;text-decoration:none;margin-left:20px;}
+        .container{max-width:600px;margin:50px auto;background:white;border-radius:10px;padding:30px;}
+        h2{color:#2c3e50;margin-bottom:20px;}
+        input,select,textarea{width:100%;padding:10px;margin:10px0;border:1px solid #ddd;border-radius:5px;}
+        button{width:100%;padding:12px;background:#28a745;color:white;border:none;border-radius:5px;cursor:pointer;}
+        .flash{padding:10px;margin-bottom:15px;border-radius:5px;}
+        .success{background:#d4edda;color:#155724;}
+        .error{background:#f8d7da;color:#721c24;}
+        .info{background:#e8f4fd;padding:15px;border-radius:5px;margin-top:20px;}
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div><strong>🏥 CareFlow HMS</strong></div>
+        <div><a href="/dashboard">Dashboard</a><a href="/patients">Patients</a><a href="/logout">Logout</a></div>
+    </div>
+    
+    <div class="container">
+        <h2>➕ Admit Patient</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        
+        <form method="POST">
+            <input type="text" name="name" placeholder="Full Name *" required>
+            <input type="number" name="age" placeholder="Age *" required>
+            <select name="gender" required>
+                <option value="">Gender *</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+            <input type="text" name="phone" placeholder="Phone">
+            <textarea name="disease" rows="3" placeholder="Disease * (e.g., Diarrhea, Heart Attack, Brain Tumor)" required></textarea>
+            <textarea name="address" rows="2" placeholder="Address"></textarea>
+            <button type="submit">🚀 Admit Patient</button>
+        </form>
+        
+        <div class="info">
+            <strong>💡 Auto Assignment:</strong><br>
+            Diarrhea → Gastroenterologist | Heart → Cardiologist | Brain → Neurologist
+        </div>
+    </div>
+</body>
+</html>
